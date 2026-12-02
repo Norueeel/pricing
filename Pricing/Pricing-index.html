@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NORUEL ALOVA BASA // Social Media & Systems Rate Card</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050505',
+            void: '#0a0a0a',
+            charcoal: '#141414',
+            graphite: '#1f1f1f',
+            ash: '#2e2e2e',
+            silver: '#a3a3a3',
+            chalk: '#e5e5e5',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Strictly Monochrome Palette: #050505, #0a0a0a, #141414, #262626, #525252, #a3a3a3, #ffffff */
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: #050505;
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      selection-background-color: #ffffff;
+      selection-color: #050505;
+    }
+
+    ::selection {
+      background: #ffffff;
+      color: #050505;
+    }
+
+    /* Fullscreen WebGL Background Canvas */
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Subtle Scanline & Grain Overlay in pure monochrome */
+    .mono-grid-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.04) 0%, rgba(5, 5, 5, 0.86) 78%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 64px 64px, 64px 64px;
+      transition: opacity 0.5s ease;
+    }
+
+    body.explore-active .mono-grid-overlay {
+      opacity: 0.35;
+    }
+
+    /* Glassmorphic Monochrome Panels */
+    .glass-panel {
+      background: rgba(14, 14, 14, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-panel-elevated {
+      background: rgba(20, 20, 20, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.95), 0 0 40px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    /* Interactive 3D Tilt Cards */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tilt-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        480px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(255, 255, 255, 0.11),
+        transparent 55%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .tilt-card:hover::before {
+      opacity: 1;
+    }
+
+    .tilt-card:hover {
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+
+    /* Custom Monochrome Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050505;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333333;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #737373;
+    }
+
+    /* Range Slider Styling (Monochrome) */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      background: #262626;
+      border-radius: 9999px;
+      border: 1px solid #404040;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2px solid #050505;
+      margin-top: -8px;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Content Layer Fade for 3D Explore Mode */
+    #main-content {
+      position: relative;
+      z-index: 10;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.explore-active #main-content {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.99);
+    }
+
+    #explore-hud {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    body.explore-active #explore-hud {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Pulse indicator */
+    @keyframes pulseMono {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+    .pulse-dot {
+      animation: pulseMono 2.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="font-sans text-white bg-obsidian selection:bg-white selection:text-black">
+
+  <!-- Three.js Interactive 3D Canvas -->
+  <canvas id="webgl-canvas" aria-label="Interactive 3D Monochrome Architectural Scene"></canvas>
+  <div class="mono-grid-overlay"></div>
+
+  <!-- 3D Node Hover Tooltip (tracks cursor when hovering 3D monoliths) -->
+  <div id="node-tooltip" class="fixed z-40 pointer-events-none hidden px-3.5 py-2 rounded-lg bg-black/90 border border-white/40 backdrop-blur-md shadow-2xl">
+    <div id="node-tooltip-code" class="font-mono text-[10px] tracking-widest text-neutral-400 uppercase">NODE // 01</div>
+    <div id="node-tooltip-title" class="font-display text-sm font-semibold text-white">HOURLY RATES</div>
+    <div id="node-tooltip-sub" class="font-mono text-[11px] text-neutral-300 mt-0.5">$4 – $10 / HR • CLICK TO INSPECT</div>
+  </div>
+
+  <!-- Top Fixed Architectural Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 z-30 border-b border-white/10 bg-black/75 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <a href="#top" onclick="exitExploreAndScroll('top')" class="flex items-center gap-3 group min-w-0">
+        <div class="w-9 h-9 rounded-lg border border-white/30 bg-white/5 flex items-center justify-center font-mono text-xs font-bold tracking-tighter group-hover:bg-white group-hover:text-black transition-colors shrink-0">
+          NAB
+        </div>
+        <div class="truncate">
+          <div class="font-display font-bold text-sm sm:text-base tracking-wide text-white truncate">
+            NORUEL ALOVA BASA
+          </div>
+          <div class="font-mono text-[10px] tracking-widest text-neutral-400 uppercase truncate hidden sm:block">
+            SOCIAL MEDIA MANAGER • MULTIMEDIA &amp; CRM SYSTEMS
+          </div>
+        </div>
+      </a>
+
+      <!-- Center Desktop Section Links -->
+      <nav class="hidden lg:flex items-center gap-1 font-mono text-xs">
+        <button onclick="navigateToSection('hourly', 0)" class="nav-link px-3 py-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition-colors">
+          01. HOURLY
+        </button>
+        <button onclick="navigateToSection('projects', 1)" class="nav-link px-3 py-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition-colors">
+          02. PROJECTS
+        </button>
+        <button onclick="navigateToSection('packages', 2)" class="nav-link px-3 py-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition-colors">
+          03. PACKAGES
+        </button>
+        <button onclick="navigateToSection('estimator', 3)" class="nav-link px-3 py-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition-colors">
+          04. ESTIMATOR
+        </button>
+        <button onclick="navigateToSection('contact', 3)" class="nav-link px-3 py-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition-colors">
+          05. CONTACT
+        </button>
+      </nav>
+
+      <!-- Mode Switcher & Primary Action -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="inline-flex rounded-xl p-1 bg-neutral-900/90 border border-white/15" role="group" aria-label="View Mode Toggle">
+          <button id="btn-mode-sheet" onclick="setViewMode('sheet')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-[11px] font-medium transition-all bg-white text-black shadow">
+            RATE SHEET
+          </button>
+          <button id="btn-mode-explore" onclick="setViewMode('explore')" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-[11px] font-medium transition-all text-neutral-400 hover:text-white flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-white pulse-dot"></span>
+            3D EXPLORE
+          </button>
+        </div>
+
+        <button onclick="openBookingModal()" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white text-black font-mono text-xs font-semibold hover:bg-neutral-200 transition-colors">
+          <span>INQUIRE</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7V16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating HUD Visible Only in 3D EXPLORE Mode -->
+  <div id="explore-hud" class="fixed inset-x-0 bottom-0 z-20 p-4 sm:p-6 pointer-events-none">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 glass-panel rounded-2xl p-4 sm:p-5">
+      <div class="flex items-center gap-3.5 text-center md:text-left">
+        <div class="w-10 h-10 rounded-xl border border-white/25 bg-white/5 hidden sm:flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-mono text-[11px] tracking-widest text-neutral-400 uppercase">
+            SYS // 3D ARCHITECTURAL VIEWPORT
+          </div>
+          <div class="text-xs sm:text-sm text-neutral-200 mt-0.5">
+            Drag to orbit • Scroll / pinch to zoom • Click any floating 3D monolith to inspect rates
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Camera Focus Presets -->
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button onclick="focusMonolith(0)" class="px-3 py-2 rounded-xl border border-white/20 bg-black/70 hover:bg-white hover:text-black font-mono text-xs transition-colors">
+          01. HOURLY
+        </button>
+        <button onclick="focusMonolith(1)" class="px-3 py-2 rounded-xl border border-white/20 bg-black/70 hover:bg-white hover:text-black font-mono text-xs transition-colors">
+          02. PROJECTS
+        </button>
+        <button onclick="focusMonolith(2)" class="px-3 py-2 rounded-xl border border-white/20 bg-black/70 hover:bg-white hover:text-black font-mono text-xs transition-colors">
+          03. PACKAGES
+        </button>
+        <button onclick="focusMonolith(3)" class="px-3 py-2 rounded-xl border border-white/20 bg-black/70 hover:bg-white hover:text-black font-mono text-xs transition-colors">
+          04. STACK
+        </button>
+        <button onclick="resetCameraOverview()" class="px-3 py-2 rounded-xl border border-white/20 bg-white/10 hover:bg-white hover:text-black font-mono text-xs transition-colors" title="Reset 3D Camera">
+          RESET
+        </button>
+        <button onclick="setViewMode('sheet')" class="px-3.5 py-2 rounded-xl bg-white text-black font-mono text-xs font-semibold hover:bg-neutral-200 transition-colors">
+          EXIT 3D
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Editorial Rate Sheet Content -->
+  <main id="main-content" class="pt-24 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+
+    <!-- HERO SECTION -->
+    <section id="top" class="min-h-[78vh] flex flex-col justify-between py-6 sm:py-12">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 font-mono text-xs text-neutral-400">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-white pulse-dot"></span>
+          <span>SYS // RATE CARD // MMXXVI</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span>CURRENCY: USD ($)</span>
+          <span class="hidden sm:inline">•</span>
+          <span class="hidden sm:inline">STATUS: ACCEPTING CLIENTS</span>
+        </div>
+      </div>
+
+      <div class="my-auto py-10 sm:py-14 max-w-4xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/20 bg-white/5 font-mono text-xs text-neutral-300 mb-6">
+          <span>SOCIAL MEDIA MANAGEMENT</span>
+          <span class="text-neutral-600">/</span>
+          <span>CONTENT DESIGN</span>
+          <span class="text-neutral-600">/</span>
+          <span>CRM WORKFLOWS</span>
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.04] text-white">
+          Precision Social Media &amp; Digital Operations.
+        </h1>
+
+        <p class="mt-6 text-base sm:text-lg text-neutral-300 max-w-2xl leading-relaxed font-normal">
+          Transparent, accessible USD rates tailored for growing brands. Combining multi-platform management, Canva &amp; Photoshop design, CapCut Pro video editing, and structured Trello &amp; CRM pipelines.
+        </p>
+
+        <!-- Primary Hero Controls -->
+        <div class="mt-9 flex flex-wrap items-center gap-3.5">
+          <a href="#packages" class="px-6 py-3.5 rounded-xl bg-white text-black font-mono text-xs sm:text-sm font-semibold tracking-wide hover:bg-neutral-200 transition-all shadow-[0_0_30px_rgba(255,255,255,0.18)]">
+            EXPLORE PACKAGES ($150–$380/MO)
+          </a>
+          <button onclick="setViewMode('explore')" class="px-6 py-3.5 rounded-xl border border-white/25 bg-black/60 backdrop-blur-md text-white font-mono text-xs sm:text-sm font-medium hover:bg-white hover:text-black transition-all flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+            </svg>
+            <span>INTERACTIVE 3D SPACE</span>
+          </button>
+          <a href="#estimator" class="px-5 py-3.5 rounded-xl border border-white/15 bg-white/[0.03] text-neutral-300 hover:text-white hover:border-white/35 font-mono text-xs sm:text-sm transition-all">
+            BUILD CUSTOM QUOTE →
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Capabilities & Interactive 3D Node Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-4">
+        <button onclick="navigateToSection('hourly', 0)" class="glass-panel rounded-2xl p-4 text-left hover:border-white/40 transition-all group">
+          <div class="font-mono text-[11px] text-neutral-400 group-hover:text-white transition-colors">01 // HOURLY</div>
+          <div class="font-display text-xl sm:text-2xl font-bold mt-1">$4 – $10<span class="text-xs font-mono font-normal text-neutral-400"> /hr</span></div>
+          <div class="text-xs text-neutral-400 mt-1">Flexible task &amp; ops support</div>
+        </button>
+
+        <button onclick="navigateToSection('projects', 1)" class="glass-panel rounded-2xl p-4 text-left hover:border-white/40 transition-all group">
+          <div class="font-mono text-[11px] text-neutral-400 group-hover:text-white transition-colors">02 // ONE-TIME</div>
+          <div class="font-display text-xl sm:text-2xl font-bold mt-1">$60 – $100</div>
+          <div class="text-xs text-neutral-400 mt-1">Calendars, kits, videos &amp; CRM</div>
+        </button>
+
+        <button onclick="navigateToSection('packages', 2)" class="glass-panel rounded-2xl p-4 text-left hover:border-white/40 transition-all group">
+          <div class="font-mono text-[11px] text-neutral-400 group-hover:text-white transition-colors">03 // RETAINERS</div>
+          <div class="font-display text-xl sm:text-2xl font-bold mt-1">$150 – $380<span class="text-xs font-mono font-normal text-neutral-400"> /mo</span></div>
+          <div class="text-xs text-neutral-400 mt-1">Full monthly management</div>
+        </button>
+
+        <a href="https://norueeel.github.io/NAB-portfolio/" target="_blank" rel="noopener noreferrer" class="glass-panel rounded-2xl p-4 text-left hover:border-white/40 transition-all group">
+          <div class="font-mono text-[11px] text-neutral-400 group-hover:text-white transition-colors flex items-center justify-between">
+            <span>04 // PORTFOLIO</span>
+            <span>↗</span>
+          </div>
+          <div class="font-display text-xl sm:text-2xl font-bold mt-1">NAB-WORK</div>
+          <div class="text-xs text-neutral-400 mt-1">View live case studies &amp; samples</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 01: HOURLY RATES ($4 - $10 / HR)                  -->
+    <!-- ========================================================= -->
+    <section id="hourly" class="pt-20 sm:pt-28 scroll-mt-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/15 pb-6 mb-10">
+        <div>
+          <div class="font-mono text-xs tracking-widest text-neutral-400 uppercase mb-2">
+            SECTION 01 // ON-DEMAND EXECUTION
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+            Hourly Rates
+          </h2>
+        </div>
+        <p class="text-sm text-neutral-400 max-w-md">
+          Ideal for ad-hoc edits, overflow scheduling, or targeted workflow setup without a monthly commitment. All rates in USD.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Hourly Tier 1 -->
+        <div class="glass-panel tilt-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs text-neutral-400 mb-5">
+              <span>TIER 01 // SUPPORT</span>
+              <span class="px-2.5 py-1 rounded-md border border-white/15 bg-white/5 text-white">USD</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-white">
+              Basic Social Media Support
+            </h3>
+            <div class="mt-4 flex items-baseline gap-1.5">
+              <span class="font-display text-4xl font-bold tracking-tight text-white">$4 – $5</span>
+              <span class="font-mono text-xs text-neutral-400">/ hour</span>
+            </div>
+            <p class="mt-4 text-sm text-neutral-300 leading-relaxed">
+              Consistent day-to-day upkeep to keep your social channels active, organized, and responsive.
+            </p>
+            <ul class="mt-6 space-y-2.5 border-t border-white/10 pt-5 text-sm text-neutral-300">
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-white mt-0.5">+</span>
+                <span>Post scheduling &amp; publishing</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-white mt-0.5">+</span>
+                <span>Clean caption formatting &amp; hashtags</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-white mt-0.5">+</span>
+                <span>Replying to comments &amp; DMs</span>
+              </li>
+            </ul>
+          </div>
+
+          <button onclick="openBookingModal('Hourly: Basic Social Media Support ($4–$5/hr)')" class="mt-8 w-full py-3 rounded-xl border border-white/20 hover:bg-white hover:text-black font-mono text-xs font-medium transition-colors">
+            BOOK SUPPORT HOURS
+          </button>
+        </div>
+
+        <!-- Hourly Tier 2 -->
+        <div class="glass-panel tilt-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs text-neutral-400 mb-5">
+              <span>TIER 02 // CREATIVE</span>
+              <span class="px-2.5 py-1 rounded-md border border-white/15 bg-white/5 text-white">USD</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-white">
+              Content Creation
+            </h3>
+            <div class="mt-4 flex items-baseline gap-1.5">
+              <span class="font-display text-4xl font-bold tracking-tight text-white">$6 – $8</span>
+              <span class="font-mono text-xs text-neutral-400">/ hour</span>
+            </div>
+            <p class="mt-4 text-sm text-neutral-300 leading-relaxed">
+              Scroll-stopping static visuals, carousels, and short-form vertical videos tailored to your brand aesthetic.
+            </p>
+            <ul class="mt-6 space-y-2.5 border-t border-white/10 pt-5 text-sm text-neutral-300">
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-white mt-0.5">+</span>
+                <span>Canva &amp; Photoshop graphic design</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-white mt-0.5">+</span>
+                <span>CapCut Pro short-form video editing</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-white mt-0.5">+</span>
+                <span>Captions, pacing &amp; visual polish</span>
+              </li>
+            </ul>
+          </div>
+
+          <button onclick="openBookingModal('Hourly: Content Creation ($6–$8/hr)')" class="mt-8 w-full py-3 rounded-xl border border-white/20 hover:bg-white hover:text-black font-mono text-xs font-medium transition-colors">
+            BOOK CREATIVE HOURS
+          </button>
+        </div>
+
+        <!-- Hourly Tier 3 -->
+        <div class="glass-panel tilt-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs text-neutral-400 mb-5">
+              <span>TIER 03 // SYSTEMS</span>
+              <span class="px-2.5 py-1 rounded-md border border-white/15 bg-white/5 text-white">USD</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-white">
+              Strategy &amp; Systems
+            </h3>
+            <div class="mt-4 flex items-baseline gap-1.5">
+              <span class="font-display text-4xl font-bold tracking-tight text-white">$9 – $10</span>
+              <span class="font-mono text-xs text-neutral-400">/ hour</span>
+            </div>
+            <p class="mt-4 text-sm text-neutral-300 leading-relaxed">
+              Structured planning and operational pipelines connecting your content engine directly to lead tracking.
+            </p>
+            <ul class="mt-6 space-y-2.5 border-t border-white/10 pt-5 text-sm text-neutral-300">
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-white mt-0.5">+</span>
+                <span>Structured content calendars</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-white mt-0.5">+</span>
+                <span>Trello production boards</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono text-white mt-0.5">+</span>
+                <span>CRM &amp; pipeline setup (HubSpot, GHL, Pipedrive)</span>
+              </li>
+            </ul>
+          </div>
+
+          <button onclick="openBookingModal('Hourly: Strategy & Systems ($9–$10/hr)')" class="mt-8 w-full py-3 rounded-xl border border-white/20 hover:bg-white hover:text-black font-mono text-xs font-medium transition-colors">
+            BOOK SYSTEMS HOURS
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 02: PROJECT-BASED RATES (ONE-TIME FLAT FEES)      -->
+    <!-- ========================================================= -->
+    <section id="projects" class="pt-24 sm:pt-32 scroll-mt-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/15 pb-6 mb-10">
+        <div>
+          <div class="font-mono text-xs tracking-widest text-neutral-400 uppercase mb-2">
+            SECTION 02 // FIXED DELIVERABLES
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+            Project-Based Rates
+          </h2>
+        </div>
+        <p class="text-sm text-neutral-400 max-w-md">
+          One-time flat-fee sprints with clear scope and fast turnaround. Can also be added onto any monthly package.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Project 1 -->
+        <div class="glass-panel tilt-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-4">
+              <span class="font-mono text-xs text-neutral-400">PRJ // 01 • ONE-TIME</span>
+              <span class="font-display text-3xl font-bold text-white">$60</span>
+            </div>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-white mt-3">
+              30-Day Content Calendar
+            </h3>
+            <p class="mt-3 text-sm text-neutral-300 leading-relaxed">
+              Complete page audit paired with a full 30-day roadmap of post ideas, content pillars, and ready-to-use caption angles.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2 font-mono text-[11px] text-neutral-300">
+              <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10">Page Audit</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10">30 Post Concepts</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10">Caption Angles</span>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-white/10 flex items-center justify-between gap-3">
+            <button onclick="toggleProjectInCalculator('calendar')" class="px-4 py-2.5 rounded-xl border border-white/25 hover:bg-white hover:text-black font-mono text-xs transition-colors">
+              + ADD TO QUOTE
+            </button>
+            <button onclick="openBookingModal('Project: 30-Day Content Calendar ($60)')" class="font-mono text-xs text-neutral-300 hover:text-white underline underline-offset-4">
+              ORDER DIRECT →
+            </button>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="glass-panel tilt-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-4">
+              <span class="font-mono text-xs text-neutral-400">PRJ // 02 • ONE-TIME</span>
+              <span class="font-display text-3xl font-bold text-white">$80</span>
+            </div>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-white mt-3">
+              Canva Brand Kit &amp; Templates
+            </h3>
+            <p class="mt-3 text-sm text-neutral-300 leading-relaxed">
+              Cohesive visual identity kit featuring defined brand colors, typography pairings, and 12 reusable post &amp; story templates.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2 font-mono text-[11px] text-neutral-300">
+              <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10">Color &amp; Font System</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10">12 Reusable Templates</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10">Canva Editable</span>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-white/10 flex items-center justify-between gap-3">
+            <button onclick="toggleProjectInCalculator('brandkit')" class="px-4 py-2.5 rounded-xl border border-white/25 hover:bg-white hover:text-black font-mono text-xs transition-colors">
+              + ADD TO QUOTE
+            </button>
+            <button onclick="openBookingModal('Project: Canva Brand Kit & Templates ($80)')" class="font-mono text-xs text-neutral-300 hover:text-white underline underline-offset-4">
+              ORDER DIRECT →
+            </button>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div class="glass-panel tilt-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-4">
+              <span class="font-mono text-xs text-neutral-400">PRJ // 03 • ONE-TIME</span>
+              <span class="font-display text-3xl font-bold text-white">$75</span>
+            </div>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-white mt-3">
+              Short-Form Video Pack (5 Clips)
+            </h3>
+            <p class="mt-3 text-sm text-neutral-300 leading-relaxed">
+              High-retention editing, dynamic captions, and crisp pacing in CapCut Pro for Reels, TikTok, or Shorts (client sends raw clips).
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2 font-mono text-[11px] text-neutral-300">
+              <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10">5 Edited Clips</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10">CapCut Pro Polish</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10">Dynamic Captions</span>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-white/10 flex items-center justify-between gap-3">
+            <button onclick="toggleProjectInCalculator('videopack')" class="px-4 py-2.5 rounded-xl border border-white/25 hover:bg-white hover:text-black font-mono text-xs transition-colors">
+              + ADD TO QUOTE
+            </button>
+            <button onclick="openBookingModal('Project: Short-Form Video Pack — 5 Clips ($75)')" class="font-mono text-xs text-neutral-300 hover:text-white underline underline-offset-4">
+              ORDER DIRECT →
+            </button>
+          </div>
+        </div>
+
+        <!-- Project 4 -->
+        <div class="glass-panel tilt-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-4">
+              <span class="font-mono text-xs text-neutral-400">PRJ // 04 • ONE-TIME</span>
+              <span class="font-display text-3xl font-bold text-white">$100</span>
+            </div>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-white mt-3">
+              CRM &amp; Trello Workflow Setup
+            </h3>
+            <p class="mt-3 text-sm text-neutral-300 leading-relaxed">
+              End-to-end lead pipeline setup in HubSpot, GoHighLevel, or Pipedrive integrated with a structured Trello content tracker.
+            </p>
+            <div class="mt-5 flex flex-wrap gap-2 font-mono text-[11px] text-neutral-300">
+              <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10">HubSpot / GHL / Pipedrive</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10">Lead Stages</span>
+              <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10">Trello Tracker</span>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-white/10 flex items-center justify-between gap-3">
+            <button onclick="toggleProjectInCalculator('crmsetup')" class="px-4 py-2.5 rounded-xl border border-white/25 hover:bg-white hover:text-black font-mono text-xs transition-colors">
+              + ADD TO QUOTE
+            </button>
+            <button onclick="openBookingModal('Project: CRM & Trello Workflow Setup ($100)')" class="font-mono text-xs text-neutral-300 hover:text-white underline underline-offset-4">
+              ORDER DIRECT →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 03: MONTHLY RETAINER PACKAGES                     -->
+    <!-- ========================================================= -->
+    <section id="packages" class="pt-24 sm:pt-32 scroll-mt-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/15 pb-6 mb-10">
+        <div>
+          <div class="font-mono text-xs tracking-widest text-neutral-400 uppercase mb-2">
+            SECTION 03 // FULL-SERVICE MANAGEMENT
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+            Monthly Packages
+          </h2>
+        </div>
+        <p class="text-sm text-neutral-400 max-w-md">
+          Predictable monthly growth retainers combining graphic design, short-form video editing, scheduling, and community management.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <!-- Package 1: Starter -->
+        <div class="glass-panel tilt-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs text-neutral-400">
+              <span>PKG // 01</span>
+              <span>1 PLATFORM</span>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-white mt-3">
+              Starter
+            </h3>
+            <div class="mt-4 flex items-baseline gap-1.5">
+              <span class="font-display text-5xl font-bold tracking-tight text-white">$150</span>
+              <span class="font-mono text-xs text-neutral-400">/ month</span>
+            </div>
+            <p class="mt-3 text-sm text-neutral-400">
+              Essential consistent presence for solo founders and local businesses starting out.
+            </p>
+
+            <ul class="mt-6 space-y-3 border-t border-white/10 pt-6 text-sm text-neutral-200">
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span><strong>1 Social Platform</strong> managed</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span><strong>12 Posts / month</strong> (9 graphics + 3 short videos)</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>Content scheduling &amp; publishing</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>Light community engagement</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-8 space-y-2.5">
+            <button onclick="selectPackageInCalculator('starter')" class="w-full py-3.5 rounded-xl border border-white/25 hover:bg-white hover:text-black font-mono text-xs font-semibold transition-colors">
+              SELECT STARTER ($150/MO)
+            </button>
+          </div>
+        </div>
+
+        <!-- Package 2: Growth (Featured) -->
+        <div class="glass-panel-elevated tilt-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between relative">
+          <div>
+            <div class="flex items-center justify-between gap-2 font-mono text-xs">
+              <span class="text-neutral-300">PKG // 02 • 2 PLATFORMS</span>
+              <span class="px-2.5 py-1 rounded-full bg-white text-black font-bold text-[10px] tracking-wider">
+                MOST POPULAR
+              </span>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-white mt-3">
+              Growth
+            </h3>
+            <div class="mt-4 flex items-baseline gap-1.5">
+              <span class="font-display text-5xl font-bold tracking-tight text-white">$250</span>
+              <span class="font-mono text-xs text-neutral-300">/ month</span>
+            </div>
+            <p class="mt-3 text-sm text-neutral-300">
+              Balanced multi-platform momentum with weekly short-form video, daily replies, and analytics.
+            </p>
+
+            <ul class="mt-6 space-y-3 border-t border-white/15 pt-6 text-sm text-white">
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span><strong>2 Social Platforms</strong> managed</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span><strong>20 Posts / month</strong> (14 graphics + 6 short videos)</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>Structured monthly content calendar</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>Daily comment &amp; DM replies</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>Monthly performance report</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-8 space-y-2.5">
+            <button onclick="selectPackageInCalculator('growth')" class="w-full py-3.5 rounded-xl bg-white text-black hover:bg-neutral-200 font-mono text-xs font-bold tracking-wide transition-colors shadow-[0_0_25px_rgba(255,255,255,0.2)]">
+              SELECT GROWTH ($250/MO)
+            </button>
+          </div>
+        </div>
+
+        <!-- Package 3: Pro -->
+        <div class="glass-panel tilt-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs text-neutral-400">
+              <span>PKG // 03</span>
+              <span>3 PLATFORMS</span>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-white mt-3">
+              Pro
+            </h3>
+            <div class="mt-4 flex items-baseline gap-1.5">
+              <span class="font-display text-5xl font-bold tracking-tight text-white">$380</span>
+              <span class="font-mono text-xs text-neutral-400">/ month</span>
+            </div>
+            <p class="mt-3 text-sm text-neutral-400">
+              High-output content engine backed by Trello project tracking and CRM lead pipeline management.
+            </p>
+
+            <ul class="mt-6 space-y-3 border-t border-white/10 pt-6 text-sm text-neutral-200">
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span><strong>3 Social Platforms</strong> managed</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span><strong>28 Posts / month</strong> (18 graphics + 10 short videos)</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>Trello workflow &amp; CRM lead tracking</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>Daily active engagement &amp; inbox triage</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <svg class="w-4 h-4 text-white shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>Monthly KPI &amp; conversion report</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-8 space-y-2.5">
+            <button onclick="selectPackageInCalculator('pro')" class="w-full py-3.5 rounded-xl border border-white/25 hover:bg-white hover:text-black font-mono text-xs font-semibold transition-colors">
+              SELECT PRO ($380/MO)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 04: INTERACTIVE QUOTE ESTIMATOR & ADD-ONS         -->
+    <!-- ========================================================= -->
+    <section id="estimator" class="pt-24 sm:pt-32 scroll-mt-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/15 pb-6 mb-10">
+        <div>
+          <div class="font-mono text-xs tracking-widest text-neutral-400 uppercase mb-2">
+            SECTION 04 // LIVE CONFIGURATION
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+            Custom Quote Builder
+          </h2>
+        </div>
+        <p class="text-sm text-neutral-400 max-w-md">
+          Combine a monthly retainer with one-time setup projects or extra content units to calculate an exact USD estimate.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Controls (7 cols) -->
+        <div class="lg:col-span-7 glass-panel rounded-2xl p-6 sm:p-8 space-y-8">
+          <!-- Step 1: Base Monthly Package -->
+          <div>
+            <label class="block font-mono text-xs tracking-wider text-neutral-300 uppercase mb-3">
+              01 // SELECT MONTHLY RETAINER PACKAGE
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="calc-package-group">
+              <button type="button" data-pkg="none" onclick="setCalcPackage('none')" class="pkg-choice p-3 rounded-xl border border-white/15 bg-black/50 text-left transition-all">
+                <div class="font-mono text-[11px] text-neutral-400">NONE</div>
+                <div class="font-display font-bold text-base mt-0.5">$0</div>
+              </button>
+              <button type="button" data-pkg="starter" onclick="setCalcPackage('starter')" class="pkg-choice p-3 rounded-xl border border-white/15 bg-black/50 text-left transition-all">
+                <div class="font-mono text-[11px] text-neutral-400">STARTER</div>
+                <div class="font-display font-bold text-base mt-0.5">$150/mo</div>
+              </button>
+              <button type="button" data-pkg="growth" onclick="setCalcPackage('growth')" class="pkg-choice p-3 rounded-xl border border-white bg-white text-black text-left transition-all">
+                <div class="font-mono text-[11px] opacity-75">GROWTH</div>
+                <div class="font-display font-bold text-base mt-0.5">$250/mo</div>
+              </button>
+              <button type="button" data-pkg="pro" onclick="setCalcPackage('pro')" class="pkg-choice p-3 rounded-xl border border-white/15 bg-black/50 text-left transition-all">
+                <div class="font-mono text-[11px] text-neutral-400">PRO</div>
+                <div class="font-display font-bold text-base mt-0.5">$380/mo</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: One-Time Project Add-Ons -->
+          <div>
+            <label class="block font-mono text-xs tracking-wider text-neutral-300 uppercase mb-3">
+              02 // ONE-TIME PROJECT DELIVERABLES (OPTIONAL)
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="flex items-center justify-between p-3.5 rounded-xl border border-white/15 bg-black/40 hover:border-white/35 cursor-pointer transition-colors">
+                <div class="flex items-center gap-3">
+                  <input type="checkbox" id="chk-calendar" onchange="updateCalculator()" class="w-4 h-4 accent-white rounded" />
+                  <div>
+                    <div class="text-sm font-medium text-white">30-Day Content Calendar</div>
+                    <div class="font-mono text-[11px] text-neutral-400">Audit + 30 ideas</div>
+                  </div>
+                </div>
+                <span class="font-mono text-sm font-semibold text-white">$60</span>
+              </label>
+
+              <label class="flex items-center justify-between p-3.5 rounded-xl border border-white/15 bg-black/40 hover:border-white/35 cursor-pointer transition-colors">
+                <div class="flex items-center gap-3">
+                  <input type="checkbox" id="chk-brandkit" onchange="updateCalculator()" class="w-4 h-4 accent-white rounded" />
+                  <div>
+                    <div class="text-sm font-medium text-white">Canva Brand Kit</div>
+                    <div class="font-mono text-[11px] text-neutral-400">12 templates + guide</div>
+                  </div>
+                </div>
+                <span class="font-mono text-sm font-semibold text-white">$80</span>
+              </label>
+
+              <label class="flex items-center justify-between p-3.5 rounded-xl border border-white/15 bg-black/40 hover:border-white/35 cursor-pointer transition-colors">
+                <div class="flex items-center gap-3">
+                  <input type="checkbox" id="chk-videopack" onchange="updateCalculator()" class="w-4 h-4 accent-white rounded" />
+                  <div>
+                    <div class="text-sm font-medium text-white">Short-Form Video Pack</div>
+                    <div class="font-mono text-[11px] text-neutral-400">5 CapCut Pro clips</div>
+                  </div>
+                </div>
+                <span class="font-mono text-sm font-semibold text-white">$75</span>
+              </label>
+
+              <label class="flex items-center justify-between p-3.5 rounded-xl border border-white/15 bg-black/40 hover:border-white/35 cursor-pointer transition-colors">
+                <div class="flex items-center gap-3">
+                  <input type="checkbox" id="chk-crmsetup" onchange="updateCalculator()" class="w-4 h-4 accent-white rounded" />
+                  <div>
+                    <div class="text-sm font-medium text-white">CRM &amp; Trello Setup</div>
+                    <div class="font-mono text-[11px] text-neutral-400">Pipeline + tracker</div>
+                  </div>
+                </div>
+                <span class="font-mono text-sm font-semibold text-white">$100</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Step 3: Extra Content Sliders -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+            <div class="p-4 rounded-xl border border-white/10 bg-black/40">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-xs text-neutral-300">EXTRA VIDEO EDITS</span>
+                <span class="font-mono text-xs text-white font-semibold">$12 / clip</span>
+              </div>
+              <div class="flex items-center justify-between gap-4 mt-3">
+                <input type="range" id="range-videos" min="0" max="20" value="0" oninput="updateCalculator()" class="w-full" />
+                <span id="val-videos" class="font-mono text-sm font-bold w-8 text-right">0</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl border border-white/10 bg-black/40">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-xs text-neutral-300">EXTRA GRAPHIC POSTS</span>
+                <span class="font-mono text-xs text-white font-semibold">$6 / post</span>
+              </div>
+              <div class="flex items-center justify-between gap-4 mt-3">
+                <input type="range" id="range-posts" min="0" max="30" value="0" oninput="updateCalculator()" class="w-full" />
+                <span id="val-posts" class="font-mono text-sm font-bold w-8 text-right">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Live Receipt Summary (5 cols) -->
+        <div class="lg:col-span-5 glass-panel-elevated rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-white/15 pb-4">
+              <span class="font-mono text-xs tracking-widest text-neutral-300">ESTIMATE // SUMMARY</span>
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-white/10 text-white">USD</span>
+            </div>
+
+            <!-- Itemized Breakdown -->
+            <div id="quote-line-items" class="mt-5 space-y-3 font-mono text-xs text-neutral-300 min-h-[130px]">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-white/15 space-y-2">
+              <div class="flex items-baseline justify-between">
+                <span class="font-mono text-xs text-neutral-400">ESTIMATED TOTAL</span>
+                <span id="quote-total" class="font-display text-4xl font-bold text-white">$250</span>
+              </div>
+              <div class="flex items-center justify-between font-mono text-xs text-neutral-400 pt-1">
+                <span>50% UPFRONT TO START:</span>
+                <span id="quote-deposit" class="text-white font-semibold">$125.00</span>
+              </div>
+              <div class="flex items-center justify-between font-mono text-xs text-neutral-400">
+                <span>50% MID-MONTH / COMPLETION:</span>
+                <span id="quote-balance" class="text-neutral-200">$125.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-7 space-y-2.5">
+            <button onclick="openBookingModalWithQuote()" class="w-full py-3.5 rounded-xl bg-white text-black font-mono text-xs font-bold tracking-wide hover:bg-neutral-200 transition-colors">
+              REQUEST THIS CUSTOM QUOTE
+            </button>
+            <button onclick="copyQuoteToClipboard()" class="w-full py-3 rounded-xl border border-white/20 hover:bg-white/10 text-white font-mono text-xs transition-colors flex items-center justify-center gap-2">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+              </svg>
+              <span>COPY QUOTE SUMMARY</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 05: QUICK TERMS & DIRECT CONTACT                  -->
+    <!-- ========================================================= -->
+    <section id="contact" class="pt-24 sm:pt-32 scroll-mt-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Quick Terms Box -->
+        <div class="lg:col-span-5 glass-panel rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs tracking-widest text-neutral-400 uppercase mb-2">
+              SECTION 05 // ENGAGEMENT TERMS
+            </div>
+            <h3 class="font-display text-2xl font-bold text-white">
+              Quick Terms &amp; Add-Ons
+            </h3>
+            <ul class="mt-6 space-y-4 text-sm text-neutral-300">
+              <li class="flex items-start justify-between gap-4 border-b border-white/10 pb-3">
+                <span class="text-neutral-400">Extra Video Edit</span>
+                <span class="font-mono font-semibold text-white">$12 / clip</span>
+              </li>
+              <li class="flex items-start justify-between gap-4 border-b border-white/10 pb-3">
+                <span class="text-neutral-400">Extra Static / Carousel Post</span>
+                <span class="font-mono font-semibold text-white">$6 / post</span>
+              </li>
+              <li class="flex items-start justify-between gap-4 border-b border-white/10 pb-3">
+                <span class="text-neutral-400">Included Revisions</span>
+                <span class="font-mono font-semibold text-white">Up to 2 free / item</span>
+              </li>
+              <li class="flex items-start justify-between gap-4">
+                <span class="text-neutral-400">Payment Schedule</span>
+                <span class="font-mono font-semibold text-white text-right">50% upfront, 50% mid-month / completion</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-white/10 font-mono text-[11px] text-neutral-400">
+            * Paid ad spend (Meta / TikTok) is billed directly through the client's ad account.
+          </div>
+        </div>
+
+        <!-- Direct Contact & Portfolio Card -->
+        <div class="lg:col-span-7 glass-panel-elevated rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs tracking-widest text-neutral-400 uppercase mb-2">
+              INITIATE COLLABORATION
+            </div>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">
+              Ready to streamline your social media &amp; lead systems?
+            </h3>
+            <p class="mt-3 text-sm sm:text-base text-neutral-300 leading-relaxed max-w-xl">
+              Review past designs, video edits, and CRM setups on my main portfolio or send a direct inquiry to lock in your start date.
+            </p>
+
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="p-4 rounded-xl border border-white/15 bg-black/50 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-mono text-[10px] text-neutral-400 uppercase">DIRECT EMAIL</div>
+                  <div class="font-mono text-xs sm:text-sm text-white truncate mt-0.5">noruelbasa13@gmail.com</div>
+                </div>
+                <button onclick="copyEmail()" class="px-3 py-1.5 rounded-lg border border-white/25 hover:bg-white hover:text-black font-mono text-[11px] shrink-0 transition-colors">
+                  COPY
+                </button>
+              </div>
+
+              <a href="https://norueeel.github.io/NAB-portfolio/" target="_blank" rel="noopener noreferrer" class="p-4 rounded-xl border border-white/15 bg-black/50 hover:border-white/40 flex items-center justify-between gap-3 transition-colors">
+                <div class="min-w-0">
+                  <div class="font-mono text-[10px] text-neutral-400 uppercase">3D PORTFOLIO</div>
+                  <div class="font-mono text-xs sm:text-sm text-white truncate mt-0.5">norueeel.github.io/NAB-portfolio</div>
+                </div>
+                <span class="font-mono text-sm text-white shrink-0">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <button onclick="openBookingModal()" class="px-6 py-3.5 rounded-xl bg-white text-black font-mono text-xs sm:text-sm font-bold hover:bg-neutral-200 transition-colors">
+              OPEN INQUIRY FORM
+            </button>
+            <button onclick="setViewMode('explore')" class="px-5 py-3.5 rounded-xl border border-white/25 hover:bg-white/10 font-mono text-xs sm:text-sm text-white transition-colors">
+              EXPLORE 3D SCENE
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-16 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-neutral-500">
+        <div>© MMXXVI NORUEL ALOVA BASA. ALL RIGHTS RESERVED.</div>
+        <div>MONOCHROME 3D RATE CARD SYSTEM • USD</div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- BOOKING / INQUIRY MODAL                                   -->
+  <!-- ========================================================= -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel-elevated rounded-2xl w-full max-w-lg p-6 sm:p-8 relative">
+      <div class="flex items-center justify-between border-b border-white/15 pb-4">
+        <div>
+          <div class="font-mono text-[10px] tracking-widest text-neutral-400 uppercase">DIRECT DISPATCH</div>
+          <h3 class="font-display text-xl font-bold text-white mt-0.5">Book / Request Service</h3>
+        </div>
+        <button onclick="closeBookingModal()" class="w-9 h-9 rounded-xl border border-white/20 hover:bg-white hover:text-black flex items-center justify-center font-mono text-sm transition-colors" aria-label="Close modal">
+          ✕
+        </button>
+      </div>
+
+      <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="mt-5 space-y-4">
+        <div>
+          <label class="block font-mono text-[11px] text-neutral-300 uppercase mb-1.5">Your Name / Brand</label>
+          <input type="text" id="inp-name" required placeholder="e.g. Alex Rivera — Studio Mono" class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-white/20 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-white" />
+        </div>
+
+        <div>
+          <label class="block font-mono text-[11px] text-neutral-300 uppercase mb-1.5">Your Email</label>
+          <input type="email" id="inp-email" required placeholder="you@company.com" class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-white/20 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-white" />
+        </div>
+
+        <div>
+          <label class="block font-mono text-[11px] text-neutral-300 uppercase mb-1.5">Selected Service / Quote Summary</label>
+          <textarea id="inp-summary" rows="4" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-white/20 font-mono text-xs text-neutral-200 focus:outline-none focus:border-white"></textarea>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-2.5 pt-2">
+          <button type="submit" class="w-full sm:flex-1 py-3 rounded-xl bg-white text-black font-mono text-xs font-bold hover:bg-neutral-200 transition-colors">
+            SEND VIA EMAIL CLIENT
+          </button>
+          <button type="button" onclick="copyInquiryText()" class="w-full sm:w-auto px-4 py-3 rounded-xl border border-white/25 hover:bg-white/10 font-mono text-xs text-white transition-colors">
+            COPY MESSAGE
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-white text-black font-mono text-xs font-semibold shadow-2xl border border-black/10">
+    <span class="w-2 h-2 rounded-full bg-black"></span>
+    <span id="toast-message">Copied to clipboard</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: THREE.JS 3D SCENE + INTERACTIVE LOGIC         -->
+  <!-- ========================================================= -->
+  <script>
+    // =========================================================
+    // 1. PRICING & QUOTE CALCULATOR LOGIC
+    // =========================================================
+    const PACKAGE_DATA = {
+      none:    { name: 'No Monthly Retainer', price: 0 },
+      starter: { name: 'Starter Monthly Package (1 Platform, 12 Posts)', price: 150 },
+      growth:  { name: 'Growth Monthly Package (2 Platforms, 20 Posts)', price: 250 },
+      pro:     { name: 'Pro Monthly Package (3 Platforms, 28 Posts)', price: 380 }
+    };
+
+    const PROJECT_DATA = {
+      calendar:  { id: 'chk-calendar',  name: '30-Day Content Calendar (One-Time)', price: 60 },
+      brandkit:  { id: 'chk-brandkit',  name: 'Canva Brand Kit & 12 Templates (One-Time)', price: 80 },
+      videopack: { id: 'chk-videopack', name: 'Short-Form Video Pack — 5 Clips (One-Time)', price: 75 },
+      crmsetup:  { id: 'chk-crmsetup',  name: 'CRM & Trello Workflow Setup (One-Time)', price: 100 }
+    };
+
+    let selectedPackageKey = 'growth';
+
+    function setCalcPackage(pkgKey) {
+      selectedPackageKey = pkgKey;
+      document.querySelectorAll('.pkg-choice').forEach(btn => {
+        const isSelected = btn.getAttribute('data-pkg') === pkgKey;
+        if (isSelected) {
+          btn.className = 'pkg-choice p-3 rounded-xl border border-white bg-white text-black text-left transition-all';
+          btn.querySelector('div:first-child').className = 'font-mono text-[11px] opacity-75';
+        } else {
+          btn.className = 'pkg-choice p-3 rounded-xl border border-white/15 bg-black/50 text-white text-left transition-all hover:border-white/40';
+          btn.querySelector('div:first-child').className = 'font-mono text-[11px] text-neutral-400';
+        }
+      });
+      updateCalculator();
+    }
+
+    function selectPackageInCalculator(pkgKey) {
+      setCalcPackage(pkgKey);
+      navigateToSection('estimator', 3);
+      showToast(`${PACKAGE_DATA[pkgKey].name.split(' (')[0]} selected in estimator`);
+    }
+
+    function toggleProjectInCalculator(projKey) {
+      const proj = PROJECT_DATA[projKey];
+      if (!proj) return;
+      const checkbox = document.getElementById(proj.id);
+      if (checkbox) {
+        checkbox.checked = true;
+        updateCalculator();
+        navigateToSection('estimator', 3);
+        showToast(`Added ${proj.name.split(' (')[0]} (+$${proj.price})`);
+      }
+    }
+
+    function getQuoteBreakdown() {
+      const items = [];
+      let total = 0;
+
+      const pkg = PACKAGE_DATA[selectedPackageKey];
+      if (pkg && pkg.price > 0) {
+        items.push({ label: pkg.name, amount: pkg.price });
+        total += pkg.price;
+      }
+
+      Object.keys(PROJECT_DATA).forEach(key => {
+        const proj = PROJECT_DATA[key];
+        const el = document.getElementById(proj.id);
+        if (el && el.checked) {
+          items.push({ label: proj.name, amount: proj.price });
+          total += proj.price;
+        }
+      });
+
+      const extraVideos = parseInt(document.getElementById('range-videos').value || '0', 10);
+      const extraPosts = parseInt(document.getElementById('range-posts').value || '0', 10);
+
+      if (extraVideos > 0) {
+        const vidCost = extraVideos * 12;
+        items.push({ label: `Extra Video Edits (${extraVideos} × $12)`, amount: vidCost });
+        total += vidCost;
+      }
+
+      if (extraPosts > 0) {
+        const postCost = extraPosts * 6;
+        items.push({ label: `Extra Graphic Posts (${extraPosts} × $6)`, amount: postCost });
+        total += postCost;
+      }
+
+      return { items, total };
+    }
+
+    function updateCalculator() {
+      const extraVideos = document.getElementById('range-videos').value;
+      const extraPosts = document.getElementById('range-posts').value;
+      document.getElementById('val-videos').textContent = extraVideos;
+      document.getElementById('val-posts').textContent = extraPosts;
+
+      const { items, total } = getQuoteBreakdown();
+      const container = document.getElementById('quote-line-items');
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="text-neutral-500 italic py-4">Select a package, project deliverable, or add-on to build your estimate.</div>`;
+      } else {
+        container.innerHTML = items.map(item => `
+          <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-2.5">
+            <span class="text-neutral-200">${item.label}</span>
+            <span class="text-white font-semibold shrink-0">$${item.amount}</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('quote-total').textContent = `$${total}`;
+      const half = (total / 2).toFixed(2);
+      document.getElementById('quote-deposit').textContent = `$${half}`;
+      document.getElementById('quote-balance').textContent = `$${half}`;
+    }
+
+    function formatQuoteText() {
+      const { items, total } = getQuoteBreakdown();
+      const lines = [
+        'NORUEL ALOVA BASA — CUSTOM RATE ESTIMATE (USD)',
+        '---------------------------------------------'
+      ];
+      if (items.length === 0) {
+        lines.push('• Custom Hourly / General Inquiry ($4 – $10/hr)');
+      } else {
+        items.forEach(i => lines.push(`• ${i.label}: $${i.amount}`));
+      }
+      lines.push('---------------------------------------------');
+      lines.push(`TOTAL ESTIMATE: $${total} USD`);
+      lines.push(`50% Upfront: $${(total / 2).toFixed(2)} | 50% Mid-Month/Completion: $${(total / 2).toFixed(2)}`);
+      return lines.join('\n');
+    }
+
+    // =========================================================
+    // 2. CLIPBOARD, TOAST & BOOKING MODAL
+    // =========================================================
+    function copyTextFallback(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        console.error('Copy failed', err);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const label = document.getElementById('toast-message');
+      label.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function copyQuoteToClipboard() {
+      copyTextFallback(formatQuoteText());
+      showToast('Quote summary copied to clipboard');
+    }
+
+    function copyEmail() {
+      copyTextFallback('noruelbasa13@gmail.com');
+      showToast('Email copied: noruelbasa13@gmail.com');
+    }
+
+    function openBookingModal(presetText) {
+      const modal = document.getElementById('booking-modal');
+      const summaryField = document.getElementById('inp-summary');
+      if (presetText) {
+        summaryField.value = `Interested in: ${presetText}\n\nProject details / platforms: `;
+      } else {
+        summaryField.value = formatQuoteText();
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openBookingModalWithQuote() {
+      openBookingModal(null);
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('booking-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyInquiryText() {
+      const name = document.getElementById('inp-name').value || 'Prospective Client';
+      const email = document.getElementById('inp-email').value || '';
+      const summary = document.getElementById('inp-summary').value;
+      const fullMsg = `Hi Noruel,\n\nName/Brand: ${name}\nEmail: ${email}\n\n${summary}`;
+      copyTextFallback(fullMsg);
+      showToast('Inquiry message copied to clipboard');
+    }
+
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('inp-name').value;
+      const email = document.getElementById('inp-email').value;
+      const summary = document.getElementById('inp-summary').value;
+      const subject = encodeURIComponent(`Social Media Inquiry — ${name}`);
+      const body = encodeURIComponent(`Hi Noruel,\n\nName / Brand: ${name}\nReply Email: ${email}\n\n${summary}`);
+      window.location.href = `mailto:noruelbasa13@gmail.com?subject=${subject}&body=${body}`;
+      showToast('Opening email client...');
+      closeBookingModal();
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('booking-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'booking-modal') closeBookingModal();
+    });
+
+    // =========================================================
+    // 3. 3D CARD TILT & SPECULAR HIGHLIGHT EFFECT
+    // =========================================================
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -4.5;
+        const rotateY = ((x - centerX) / centerX) * 4.5;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-2px)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      });
+    });
+
+    // =========================================================
+    // 4. VIEW MODE & CAMERA NAVIGATION
+    // =========================================================
+    let currentViewMode = 'sheet'; // 'sheet' | 'explore'
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      const btnSheet = document.getElementById('btn-mode-sheet');
+      const btnExplore = document.getElementById('btn-mode-explore');
+
+      if (mode === 'explore') {
+        document.body.classList.add('explore-active');
+        btnExplore.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-[11px] font-medium transition-all bg-white text-black shadow flex items-center gap-1.5';
+        btnExplore.querySelector('span').className = 'w-1.5 h-1.5 rounded-full bg-black pulse-dot';
+        btnSheet.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-[11px] font-medium transition-all text-neutral-400 hover:text-white';
+        resetCameraOverview();
+      } else {
+        document.body.classList.remove('explore-active');
+        btnSheet.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-[11px] font-medium transition-all bg-white text-black shadow';
+        btnExplore.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg font-mono text-[11px] font-medium transition-all text-neutral-400 hover:text-white flex items-center gap-1.5';
+        btnExplore.querySelector('span').className = 'w-1.5 h-1.5 rounded-full bg-white pulse-dot';
+        document.getElementById('node-tooltip').classList.add('hidden');
+      }
+    }
+
+    function exitExploreAndScroll(sectionId) {
+      if (currentViewMode === 'explore') {
+        setViewMode('sheet');
+      }
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function navigateToSection(sectionId, monolithIdx) {
+      if (typeof monolithIdx === 'number' && window.focusMonolith) {
+        window.focusMonolith(monolithIdx, false);
+      }
+      exitExploreAndScroll(sectionId);
+    }
+
+    // =========================================================
+    // 5. THREE.JS MONOCHROME ARCHITECTURAL 3D ENGINE
+    // =========================================================
+    let scene, camera, renderer, raycaster, mouse;
+    let monolithGroups = [];
+    let interactiveHitboxes = [];
+    let centralCoreGroup, particleSystem, gridHelper;
+
+    // Camera spherical orbit state
+    const camState = {
+      theta: 0.35,
+      phi: 1.28,
+      radius: 15.5,
+      targetTheta: 0.35,
+      targetPhi: 1.28,
+      targetRadius: 15.5,
+      lookAt: new THREE.Vector3(0, 0.2, 0),
+      targetLookAt: new THREE.Vector3(0, 0.2, 0),
+      isDragging: false,
+      prevX: 0,
+      prevY: 0,
+      dragDistance: 0
+    };
+
+    const MONOLITH_CONFIGS = [
+      {
+        code: 'NODE // 01',
+        title: 'HOURLY RATES',
+        sub: '$4 – $10 / HR • CLICK TO VIEW',
+        section: 'hourly',
+        pos: new THREE.Vector3(-4.6, 0.9, 2.2),
+        size: [1.55, 2.5, 0.45]
+      },
+      {
+        code: 'NODE // 02',
+        title: 'PROJECT PACKS',
+        sub: '$60 – $100 FLAT • CLICK TO VIEW',
+        section: 'projects',
+        pos: new THREE.Vector3(4.6, 1.1, 2.0),
+        size: [1.65, 2.7, 0.45]
+      },
+      {
+        code: 'NODE // 03',
+        title: 'MONTHLY RETAINERS',
+        sub: '$150 – $380 / MO • CLICK TO VIEW',
+        section: 'packages',
+        pos: new THREE.Vector3(3.8, 0.6, -3.6),
+        size: [1.75, 3.0, 0.48]
+      },
+      {
+        code: 'NODE // 04',
+        title: 'QUOTE ESTIMATOR',
+        sub: 'CUSTOM USD BUILDER • CLICK TO VIEW',
+        section: 'estimator',
+        pos: new THREE.Vector3(-3.8, 0.5, -3.5),
+        size: [1.55, 2.4, 0.45]
+      }
+    ];
+
+    function initThreeScene() {
+      const canvas = document.getElementById('webgl-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050505);
+      scene.fog = new THREE.FogExp2(0x050505, 0.036);
+
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
+
+      renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      raycaster = new THREE.Raycaster();
+      mouse = new THREE.Vector2(-99, -99);
+
+      // Monochrome Studio Lighting (pure white/gray intensities)
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+      scene.add(ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+      keyLight.position.set(10, 16, 12);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xd4d4d4, 0.85);
+      rimLight.position.set(-12, 8, -10);
+      scene.add(rimLight);
+
+      const bottomBounce = new THREE.PointLight(0x888888, 0.7, 25);
+      bottomBounce.position.set(0, -3, 0);
+      scene.add(bottomBounce);
+
+      // Architectural Grid Floor
+      gridHelper = new THREE.GridHelper(48, 48, 0x404040, 0x171717);
+      gridHelper.position.y = -2.4;
+      scene.add(gridHelper);
+
+      // Central Gyroscopic Sculpture (represents Multi-Platform + CRM Sync)
+      centralCoreGroup = new THREE.Group();
+      scene.add(centralCoreGroup);
+
+      const coreGeo = new THREE.OctahedronGeometry(1.15, 0);
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: 0x181818,
+        metalness: 0.88,
+        roughness: 0.18
+      });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      centralCoreGroup.add(coreMesh);
+
+      const coreWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(coreGeo),
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 })
+      );
+      centralCoreGroup.add(coreWire);
+
+      // Three Precision Orbital Rings
+      [1.85, 2.35, 2.85].forEach((radius, idx) => {
+        const ringGeo = new THREE.TorusGeometry(radius, 0.014, 12, 96);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: idx === 1 ? 0xffffff : 0x666666,
+          transparent: true,
+          opacity: idx === 1 ? 0.55 : 0.35
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2 + (idx - 1) * 0.42;
+        ring.rotation.y = idx * 0.55;
+        ring.userData = { speedX: 0.002 * (idx + 1), speedY: 0.003 * (idx % 2 === 0 ? 1 : -1) };
+        centralCoreGroup.add(ring);
+      });
+
+      // Build 4 Interactive Architectural Monoliths
+      MONOLITH_CONFIGS.forEach((cfg, index) => {
+        const group = new THREE.Group();
+        group.position.copy(cfg.pos);
+        group.lookAt(0, cfg.pos.y, 0);
+
+        const [w, h, d] = cfg.size;
+        const boxGeo = new THREE.BoxGeometry(w, h, d);
+        const boxMat = new THREE.MeshStandardMaterial({
+          color: 0x111111,
+          metalness: 0.82,
+          roughness: 0.24
+        });
+        const slab = new THREE.Mesh(boxGeo, boxMat);
+        group.add(slab);
+
+        // Crisp White Wireframe Outline
+        const edges = new THREE.EdgesGeometry(boxGeo);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.55
+        });
+        const wireframe = new THREE.LineSegments(edges, lineMat);
+        group.add(wireframe);
+
+        // Internal Architectural Accent Bars (pure white/gray)
+        const barGeo = new THREE.BoxGeometry(w * 0.68, 0.04, d + 0.02);
+        const barMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const topBar = new THREE.Mesh(barGeo, barMat);
+        topBar.position.y = h * 0.32;
+        group.add(topBar);
+
+        const midBar = new THREE.Mesh(
+          new THREE.BoxGeometry(w * 0.45, 0.03, d + 0.02),
+          new THREE.MeshBasicMaterial({ color: 0x888888 })
+        );
+        midBar.position.y = h * 0.18;
+        group.add(midBar);
+
+        // Connecting Tether Line to Center Core
+        const tetherPoints = [new THREE.Vector3(0, 0, 0), cfg.pos.clone()];
+        const tetherGeo = new THREE.BufferGeometry().setFromPoints(tetherPoints);
+        const tetherMat = new THREE.LineBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.14
+        });
+        const tetherLine = new THREE.Line(tetherGeo, tetherMat);
+        scene.add(tetherLine);
+
+        slab.userData = { monolithIndex: index, config: cfg };
+        interactiveHitboxes.push(slab);
+        monolithGroups.push({
+          group,
+          slab,
+          wireframe,
+          baseY: cfg.pos.y,
+          phase: index * 1.4,
+          config: cfg
+        });
+
+        scene.add(group);
+      });
+
+      // Ambient Floating Monochrome Dust Particles
+      const particleCount = 340;
+      const positions = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * 36;
+        positions[i + 1] = (Math.random() - 0.3) * 18;
+        positions[i + 2] = (Math.random() - 0.5) * 36;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const pMat = new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.06,
+        transparent: true,
+        opacity: 0.45
+      });
+      particleSystem = new THREE.Points(pGeo, pMat);
+      scene.add(particleSystem);
+
+      bindCanvasEvents(canvas);
+    }
+
+    function bindCanvasEvents(canvas) {
+      // Mouse & Touch Orbit Controls
+      canvas.addEventListener('pointerdown', (e) => {
+        camState.isDragging = true;
+        camState.prevX = e.clientX;
+        camState.prevY = e.clientY;
+        camState.dragDistance = 0;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        // Update normalized mouse for raycasting
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+        const tooltip = document.getElementById('node-tooltip');
+        if (tooltip && !tooltip.classList.contains('hidden')) {
+          tooltip.style.left = `${e.clientX + 16}px`;
+          tooltip.style.top = `${e.clientY + 16}px`;
+        }
+
+        if (!camState.isDragging) return;
+        const dx = e.clientX - camState.prevX;
+        const dy = e.clientY - camState.prevY;
+        camState.prevX = e.clientX;
+        camState.prevY = e.clientY;
+        camState.dragDistance += Math.hypot(dx, dy);
+
+        camState.targetTheta -= dx * 0.0065;
+        camState.targetPhi = Math.max(0.45, Math.min(1.52, camState.targetPhi - dy * 0.0055));
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (camState.isDragging && camState.dragDistance < 6 && currentViewMode === 'explore') {
+          checkMonolithClick();
+        }
+        camState.isDragging = false;
+      });
+
+      // Scroll Zoom when in 3D Explore Mode
+      canvas.addEventListener('wheel', (e) => {
+        if (currentViewMode !== 'explore') return;
+        e.preventDefault();
+        camState.targetRadius = Math.max(7.5, Math.min(24, camState.targetRadius + e.deltaY * 0.008));
+      }, { passive: false });
+
+      // Subtle scroll parallax when reading Rate Sheet
+      window.addEventListener('scroll', () => {
+        if (currentViewMode === 'sheet') {
+          const scrollRatio = window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight);
+          camState.targetTheta = 0.35 + scrollRatio * Math.PI * 1.15;
+          camState.targetPhi = 1.28 - scrollRatio * 0.25;
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (!camera || !renderer) return;
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    function checkMonolithClick() {
+      if (!raycaster || !camera) return;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(interactiveHitboxes, false);
+      if (hits.length > 0) {
+        const cfg = hits[0].object.userData.config;
+        if (cfg && cfg.section) {
+          exitExploreAndScroll(cfg.section);
+        }
+      }
+    }
+
+    window.focusMonolith = function(index, switchExplore = true) {
+      const target = MONOLITH_CONFIGS[index];
+      if (!target) return;
+      if (switchExplore && currentViewMode !== 'explore') {
+        setViewMode('explore');
+      }
+      const angle = Math.atan2(target.pos.x, target.pos.z);
+      camState.targetTheta = angle;
+      camState.targetPhi = 1.32;
+      camState.targetRadius = 10.2;
+      camState.targetLookAt.set(target.pos.x * 0.45, target.pos.y * 0.5, target.pos.z * 0.45);
+    };
+
+    window.resetCameraOverview = function() {
+      camState.targetTheta = 0.35;
+      camState.targetPhi = 1.28;
+      camState.targetRadius = 15.5;
+      camState.targetLookAt.set(0, 0.2, 0);
+    };
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!renderer || !scene || !camera) return;
+
+      const elapsed = performance.now() * 0.001;
+
+      // Gentle auto-drift when idle in explore mode
+      if (currentViewMode === 'explore' && !camState.isDragging) {
+        camState.targetTheta += 0.0012;
+      }
+
+      // Smoothly interpolate camera spherical coordinates
+      camState.theta += (camState.targetTheta - camState.theta) * 0.065;
+      camState.phi += (camState.targetPhi - camState.phi) * 0.065;
+      camState.radius += (camState.targetRadius - camState.radius) * 0.065;
+      camState.lookAt.lerp(camState.targetLookAt, 0.07);
+
+      camera.position.x = camState.lookAt.x + camState.radius * Math.sin(camState.phi) * Math.sin(camState.theta);
+      camera.position.y = camState.lookAt.y + camState.radius * Math.cos(camState.phi);
+      camera.position.z = camState.lookAt.z + camState.radius * Math.sin(camState.phi) * Math.cos(camState.theta);
+      camera.lookAt(camState.lookAt);
+
+      // Animate central sculpture
+      if (centralCoreGroup) {
+        centralCoreGroup.rotation.y = elapsed * 0.22;
+        centralCoreGroup.children.forEach(child => {
+          if (child.userData && child.userData.speedX) {
+            child.rotation.x += child.userData.speedX;
+            child.rotation.y += child.userData.speedY;
+          }
+        });
+      }
+
+      // Float monoliths
+      monolithGroups.forEach(m => {
+        m.group.position.y = m.baseY + Math.sin(elapsed * 1.4 + m.phase) * 0.18;
+      });
+
+      // Slowly drift particles
+      if (particleSystem) {
+        particleSystem.rotation.y = elapsed * 0.025;
+      }
+
+      // Raycast hover highlights when in 3D Explore Mode
+      const tooltip = document.getElementById('node-tooltip');
+      if (currentViewMode === 'explore' && raycaster) {
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(interactiveHitboxes, false);
+
+        monolithGroups.forEach(m => {
+          m.wireframe.material.opacity = 0.5;
+          m.slab.material.color.setHex(0x111111);
+        });
+
+        if (hits.length > 0) {
+          const hitObj = hits[0].object;
+          const idx = hitObj.userData.monolithIndex;
+          const m = monolithGroups[idx];
+          if (m) {
+            m.wireframe.material.opacity = 1.0;
+            m.slab.material.color.setHex(0x262626);
+            document.body.style.cursor = 'pointer';
+            document.getElementById('node-tooltip-code').textContent = m.config.code;
+            document.getElementById('node-tooltip-title').textContent = m.config.title;
+            document.getElementById('node-tooltip-sub').textContent = m.config.sub;
+            tooltip.classList.remove('hidden');
+          }
+        } else {
+          document.body.style.cursor = camState.isDragging ? 'grabbing' : 'grab';
+          tooltip.classList.add('hidden');
+        }
+      } else {
+        document.body.style.cursor = 'default';
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // Initialize on Window Load
+    window.onload = function() {
+      updateCalculator();
+      initThreeScene();
+      animate();
+    };
+  </script>
+</body>
+</html>
